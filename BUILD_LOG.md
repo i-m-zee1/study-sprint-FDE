@@ -18,7 +18,7 @@ Reusable as a playbook for future projects.
 | 3 | Tickets (to-tickets) | ✅ c37df4e |
 | 4 | Supabase database + .env.local | ✅ |
 | 5 | GitHub push | ✅ |
-| 6 | Build tickets 01, 03–06 with tests | ✅ 27 tests + stretch: GitHub Action, box counts |
+| 6 | Build tickets 01, 03–06 with tests | ✅ 27 tests + stretch: GitHub Action, box counts, delete deck |
 | 7 | Deploy to Vercel = ticket 02 (right after ticket 01; auto-redeploy after) | ✅ 2c7faef |
 | 8 | Submit + reflection | ✅ (submit the 7 items) |
 
@@ -455,6 +455,16 @@ Branch `stretch-box-counts`.
 - **UI:** `BoxCounts` in `app/decks/[id]/page.tsx` — a wrapping row of accent pills "Box N · count" (`<ul aria-label="Cards per box">`) between the header and the card list; hidden for an empty deck. Reuses the cards the page already loads → no new query, no server/DB change, no new packages.
 - Checks: `tsc` ✅, lint ✅, `npm run build` ✅; dev server (my existing one on :3000) deck page shows "Box 1 · 1, Box 2 · 1, Box 3 · 1, Box 4 · 0, Box 5 · 0" ✅.
 - Commit `feat: show card counts per box on the deck page` → merged into `main`, pushed → Vercel redeploy + GitHub Action.
+
+
+### Stretch goal — Delete a deck with an "Are you sure?" step
+Prompt: "Delete a deck (with an 'Are you sure?' step)" → Claude showed a plan first, I approved. Branch `stretch-delete-deck`.
+- `app/actions.ts`: `deleteDeck(deckId)` server action — checks the id type, deletes via the server-only Supabase module (cards go too: `on delete cascade`), `revalidatePath("/")`, `redirect("/")`; on failure "Couldn't delete the deck — try again".
+- `app/decks/[id]/delete-deck-button.tsx` (client): "Delete deck" only asks → inline confirm *Delete "<name>" and its N cards? This can't be undone.* with **Yes, delete deck** / **Cancel** (Cancel gets focus, so Enter doesn't delete by accident). Imports only the server action.
+- `app/ui.ts`: `buttonDanger` (outlined) and `buttonDangerSolid`; deck page shows the button at the bottom, under a divider.
+- No new pure logic → no new unit test (deleting is a DB call); 27/27 still pass. tsc ✅, lint ✅ (fixed one unused-parameter warning by dropping `_prev`), build ✅.
+- Manual check: Claude created a throwaway deck "ZZ delete test (throwaway)" + 2 cards via a script; I clicked through Delete → Cancel → Delete → Yes on localhost. DB afterwards: deleted decks gone with **no orphan cards** (cascade works). (I tested on a real deck, so the throwaway was left for the live check.)
+- Commit `feat: delete a deck with an "Are you sure?" step` → merged into `main`, pushed.
 
 ---
 

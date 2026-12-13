@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { nextBox } from "@/lib/leitner";
 import { getSupabase } from "@/lib/supabase";
 import { validateCard, validateDeckName } from "@/lib/validation";
@@ -92,4 +93,24 @@ export async function recordAnswer(
 
   revalidatePath(`/decks/${card.deck_id}`);
   return { ok: true };
+}
+
+export type DeleteDeckState = { error: string | null };
+
+// Deletes a deck after the user has confirmed. Its cards go too, because
+// cards.deck_id is "on delete cascade". On success, back to the home page.
+export async function deleteDeck(deckId: string): Promise<DeleteDeckState> {
+  // Called from the browser, so check the type on the server.
+  if (typeof deckId !== "string" || deckId === "") {
+    return { error: "Couldn't delete the deck — try again" };
+  }
+
+  const { error } = await getSupabase().from("decks").delete().eq("id", deckId);
+  if (error) {
+    console.error("deleteDeck failed:", error.message);
+    return { error: "Couldn't delete the deck — try again" };
+  }
+
+  revalidatePath("/");
+  redirect("/"); // throws, so it must stay outside any try/catch
 }

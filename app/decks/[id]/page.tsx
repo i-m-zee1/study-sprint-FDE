@@ -10,6 +10,7 @@ import {
   quietText,
 } from "@/app/ui";
 import { AddCardForm } from "./add-card-form";
+import { DeleteDeckButton } from "./delete-deck-button";
 
 export default function DeckPage({
   params,
@@ -53,6 +54,13 @@ async function DeckContent({ id }: { id: string }) {
       {hasCards && <BoxCounts cards={cards} />}
       <CardList cards={cards} />
       <AddCardForm deckId={deck.id} />
+      <section className="flex flex-col gap-3 border-t border-rule pt-6">
+        <DeleteDeckButton
+          deckId={deck.id}
+          deckName={deck.name}
+          cardCount={cards?.length ?? 0}
+        />
+      </section>
     </>
   );
 }

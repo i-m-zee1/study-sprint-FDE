@@ -17,6 +17,9 @@ const secondary = "border-2 border-ink text-ink hover:bg-ink/5";
 
 export const buttonPrimary = `${button} ${normal} ${primary}`;
 export const buttonSecondary = `${button} ${normal} ${secondary}`;
+// Only for deleting: outlined, then solid on the "Yes, delete" step.
+export const buttonDanger = `${button} ${normal} border-2 border-error text-error hover:bg-error/5`;
+export const buttonDangerSolid = `${button} ${normal} bg-error text-white hover:bg-error/90`;
 // The study screen's big tap targets.
 export const buttonPrimaryLarge = `${button} ${large} ${primary}`;
 export const buttonSecondaryLarge = `${button} ${large} ${secondary}`;
