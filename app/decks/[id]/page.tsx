@@ -1,13 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getSupabase } from "@/lib/supabase";
+import { getCards, getDeckOrNotFound } from "@/lib/decks";
 import { AddCardForm } from "./add-card-form";
-
-type Card = { id: string; front: string; back: string; box: number };
-
-// Postgres error for text that isn't a valid uuid, e.g. /decks/abc.
-const INVALID_UUID = "22P02";
 
 export default function DeckPage({
   params,
@@ -30,19 +24,17 @@ export default function DeckPage({
 }
 
 async function DeckContent({ id }: { id: string }) {
-  const { data: deck, error } = await getSupabase()
-    .from("decks")
-    .select("id, name")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error?.code === INVALID_UUID) notFound();
-  if (error) throw new Error(`Loading deck failed: ${error.message}`);
-  if (!deck) notFound();
+  const deck = await getDeckOrNotFound(id);
 
   return (
     <>
       <h1 className="text-3xl font-semibold">{deck.name}</h1>
+      <Link
+        href={`/decks/${deck.id}/study`}
+        className="self-start rounded bg-zinc-900 px-4 py-2 text-white"
+      >
+        Study this deck
+      </Link>
       <CardList deckId={deck.id} />
       <AddCardForm deckId={deck.id} />
     </>
@@ -50,18 +42,11 @@ async function DeckContent({ id }: { id: string }) {
 }
 
 async function CardList({ deckId }: { deckId: string }) {
-  const { data, error } = await getSupabase()
-    .from("cards")
-    .select("id, front, back, box")
-    .eq("deck_id", deckId)
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    console.error("Loading cards failed:", error.message);
+  const cards = await getCards(deckId);
+  if (cards === null) {
     return <p className="text-red-600">Couldn&apos;t load cards — try again.</p>;
   }
 
-  const cards: Card[] = data ?? [];
   if (cards.length === 0) {
     return (
       <p className="text-zinc-500">No cards yet — add your first one below.</p>

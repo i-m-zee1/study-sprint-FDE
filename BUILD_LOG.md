@@ -325,6 +325,36 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/03-add-and-lis
 
 **Live check (me):** Vercel auto-redeployed `65fd800` without any clicks ✅; on https://studysprint-henna-eta.vercel.app/ adding a card works ✅ (AC30, cards part). Ticket 03 checkboxes ticked.
 
+
+**Claude review (after merge):** 15/15 tests pass, incl. required "empty front → Front is required" and "201-char back rejected". Client components (`create-deck-form.tsx`, `add-card-form.tsx`) import only server actions, never `lib/supabase` ✅. No `.env` tracked ✅.
+Live unknown deck id → shows Next's "404 — This page could not be found" (+ `noindex`), but the HTTP status is 200 because `notFound()` runs inside `<Suspense>` after streaming starts. Expected with Next 16 streaming; AC7 ("shows the 404 page") is met — no fix.
+
+### Ticket 04 — Study a deck with Leitner boxes
+Branch `ticket-4`. ⏳ In progress.
+
+Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/04-study-with-leitner-boxes.md`
+
+**Plan (approved by me):** Leitner module test-first (`nextBox`, `orderForStudy`, plus an extra agreed seam `shuffle`); move "load deck or 404" into a server-only `lib/decks.ts`; `recordAnswer` server action; study page + `StudySession` client component; "Study this deck" link. **Scope line with ticket 05:** after the last card only a plain "Session complete" — counts, "Study again", hiding the button on empty decks and "This deck has no cards yet" are ticket 05. No new packages.
+
+**What happened**
+- **TDD (red → green, one test at a time)** in `lib/leitner.test.ts`:
+  - `nextBox`: box 2 right → 3 (AC19); box 5 right → 5 (AC20); box 4 wrong → 1 (AC21); box 1 wrong → 1 (passed at once — already covered by the rule).
+  - `orderForStudy(cards, shuffle)`: boxes 3, 1, 2 → box-1 card first (AC22); with a "reverse" shuffle, same-box cards follow the shuffle and each card appears once (AC23); input not changed (AC24). The first minimal version used `cards.sort(...)`, which **changed the caller's array** — the AC24 test caught it (red) → now shuffles a copy, then a stable sort by box.
+  - `shuffle` (Fisher–Yates, `Math.random`): returns every item exactly once; doesn't change its input. The first version shuffled in place → the second test was red → now works on a copy. Both tests hold for any random order, so they don't depend on randomness.
+  - **24 tests pass** (15 validation + 9 Leitner).
+- Next 16 docs (`next-prerender-random.md`): `Math.random` in a server component must come after request data → study page calls `await connection()` before shuffling, so every request/refresh gets a fresh order.
+- Files: `lib/leitner.ts`; `lib/decks.ts` (`server-only`: `getDeckOrNotFound` incl. the `22P02` check moved out of the deck page, `getCards`); `app/actions.ts` (`recordAnswer(cardId, correct)`: type-checks input, reads `box` + `deck_id`, saves `nextBox`, revalidates the deck page, returns `{ ok }`); `app/decks/[id]/page.tsx` (uses `lib/decks`, "Study this deck" link); `app/decks/[id]/study/page.tsx`; `app/decks/[id]/study/study-session.tsx` (client, imports only `recordAnswer`; state in memory: index, flipped, saving, error; "Show answer" → back + "Got it"/"Missed it"; "n / total"; on failure "Couldn't save — try again" and stays on the card).
+- Checks: `tsc` ✅, lint ✅, `npm test` 24/24 ✅, `npm run build` ✅ (`/decks/[id]/study` = ◐ Partial Prerender), `.next/static` has no Supabase code/keys ✅.
+- Smoke test (my own dev server on :3000, read-only): study page shows "1 / 1", the front and "Show answer", no "Got it"/"Missed it" before flipping ✅ (AC18); "Study this deck" on deck pages ✅; unknown and malformed ids on `/study` → 404 page ✅. Clicking answers changes the database, so it's left for my manual check.
+
+**Code review** (`/mattpocock-skills:code-review`, Standards + Spec in parallel)
+- Standards: no hard violations (no packages, files < 200 lines, client imports only the action, `lib/decks.ts` is `server-only`, `connection()` before `Math.random`). Smells: "Couldn't load cards" JSX in two pages; `Shuffle` type vs `shuffle` function differ only by case; `StudyCard` client type duplicates part of `Card` (client can't import a `server-only` module); comment on `recordAnswer` said "at once" though it's read-then-update.
+- Spec: every ticket-04 checkbox has code; nothing from ticket 05 built. Notes for ticket 05: an empty deck currently goes straight to "Session complete"; right/missed counts are not kept yet.
+- **Fixed after review:** reworded the `recordAnswer` comment (two steps: read, then update).
+- Left as is: the small duplications/naming (readable, low value to change now).
+
+**Manual check to do (me):** deck with several cards in different boxes → "Study this deck" → lower boxes first; only front until "Show answer"; "Got it"/"Missed it" → next card, "n / total" moves; back on the deck page the boxes changed (right +1, max 5; wrong → 1); refresh study page → fresh session; "← Back to deck" works. (Failure path: e.g. stop Wi-Fi before pressing → "Couldn't save — try again", same card.)
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way

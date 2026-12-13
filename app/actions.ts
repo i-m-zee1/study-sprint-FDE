@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { nextBox } from "@/lib/leitner";
 import { getSupabase } from "@/lib/supabase";
 import { validateCard, validateDeckName } from "@/lib/validation";
 
@@ -54,4 +55,41 @@ export async function addCard(
 
   revalidatePath(`/decks/${deckId}`);
   return { error: null, front: "", back: "" };
+}
+
+export type RecordAnswerResult = { ok: boolean };
+
+// Reads the card's current box, works out the new one with nextBox, then saves
+// it straight away (two steps: a read, then an update).
+export async function recordAnswer(
+  cardId: string,
+  correct: boolean,
+): Promise<RecordAnswerResult> {
+  // Called from the browser, so check the types on the server.
+  if (typeof cardId !== "string" || typeof correct !== "boolean") {
+    return { ok: false };
+  }
+
+  const supabase = getSupabase();
+  const { data: card, error: readError } = await supabase
+    .from("cards")
+    .select("box, deck_id")
+    .eq("id", cardId)
+    .maybeSingle();
+  if (readError || !card) {
+    console.error("recordAnswer read failed:", readError?.message ?? "no card");
+    return { ok: false };
+  }
+
+  const { error } = await supabase
+    .from("cards")
+    .update({ box: nextBox(card.box, correct) })
+    .eq("id", cardId);
+  if (error) {
+    console.error("recordAnswer save failed:", error.message);
+    return { ok: false };
+  }
+
+  revalidatePath(`/decks/${card.deck_id}`);
+  return { ok: true };
 }
