@@ -255,7 +255,30 @@ git push
 ```
 
 ### Ticket 01 — Create and list decks
-Branch `ticket-1` created. ⏳ In progress.
+Branch `ticket-1` created.
+
+Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/01-create-and-list-decks.md`
+
+**Plan (approved by me):** scaffold in a temp folder and copy in (keep `.gitignore`, README, LICENSE, CLAUDE.md, docs, .scratch), Vitest, `validateDeckName` test-first, server-only `lib/supabase.ts`, `createDeck` server action, dynamic home page + client form. New packages approved: Next scaffold packages, `@supabase/supabase-js`, `vitest`, `server-only`.
+
+**What happened**
+- `create-next-app` → **Next 16.5.1 / React 19.3 / Tailwind 4**, with `cacheComponents: true` and the `@tailwindcss/turbopack` loader (not `@tailwindcss/postcss` as planned; it's what the scaffold ships). It also adds `AGENTS.md` ("this is NOT the Next.js you know") → Claude read the bundled docs in `node_modules/next/dist/docs` before coding.
+- `.gitignore` briefly lost its `.env.local` line during setup → restored with `git checkout -- .gitignore` (`.env*` still covered it). Later added `*.tsbuildinfo` and `next-env.d.ts` (build artifacts).
+- `vitest@5` needed `@types/node` ≥ 22 → bumped `@types/node` to `^22` (Node is v22).
+- **Deviation from plan:** with Cache Components, `export const dynamic = "force-dynamic"` is not allowed. Next 16's replacement: `await connection()` inside a `<Suspense>`-wrapped `DeckList` server component. Build shows `/` as **◐ Partial Prerender** (static shell, deck list fetched per request) + `revalidatePath("/")` after create → fixes the "deck list static on Vercel" trap.
+- **TDD (red → green, one test at a time)** in `lib/validation.test.ts`: empty → required; spaces-only → required; `"  Spanish  "` → `"Spanish"`; 81 chars → "must be 80 characters or less"; 80 chars accepted; length measured after trim. **6 tests pass.**
+- Files: `lib/validation.ts`, `lib/supabase.ts` (`import "server-only"`, env vars only), `app/actions.ts` (`createDeck(prevState, formData)`; the PRD's `createDeck(name)` became the `useActionState` signature), `app/create-deck-form.tsx` (client, imports only the action), `app/page.tsx`.
+- Checks: `npx tsc --noEmit` ✅, `npm run lint` ✅, `npm run build` ✅. `.next/static` contains no Supabase URL, key or supabase-js ✅ (AC28). Dev smoke test: `/` → 200 with empty-state message (Supabase reachable) ✅.
+
+**Code review** (`/mattpocock-skills:code-review`, Standards + Spec sub-agents in parallel)
+- Standards: no secret or server-only violations. Smells (judgement calls): `80` appears both in the constant and in the message (kept, because the spec fixes the exact wording); `Deck` type and DB query helpers may move to `lib/` when ticket 03 adds card queries; `getSupabase` could be named `getServerSupabase`.
+- Spec: every checkbox covered. AC1 still needs a manual check (local + Vercel).
+- **Fixed after review:** (1) React 19 resets the form after an action, so a rejected name vanished → the action echoes the typed name back (`defaultValue`), and it clears only on success; (2) `tsconfig.tsbuildinfo` was about to be committed → ignored; (3) the scaffold's `globals.css` forced Arial over the Geist font → uses `--font-sans`.
+- Left as is: JS `.length` (UTF-16) vs Postgres `char_length` for emoji (the app is stricter, harmless); no `id` tie-breaker for identical `created_at`.
+
+**Manual check to do (me):** `npm run dev` → empty name, 81-char name (error shown, text kept), `"  Spanish  "` → "Spanish", duplicate name allowed, newest on top without refresh.
+
+**Commit:** `feat: create and list decks`
 
 ---
 
