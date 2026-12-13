@@ -423,6 +423,8 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/06-polished-ui
 
 **Manual check to do (me):** phone (or browser 375 px): all three pages, no sideways scrolling; study: tap card → flips (smooth; instant with reduced motion on), "Missed it"/"Got it" → next card, progress moves; end screen "Session complete — X right, Y missed" + "Study again" + "Back to deck"; invalid card → error under the fields; Tab through a page → focus ring visible.
 
+**Commit:** ✅ `438f621 feat: polished, mobile-friendly UI` → fast-forward merged into `main`, pushed (`main` and `ticket-6`).
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
