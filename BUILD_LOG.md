@@ -427,6 +427,13 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/06-polished-ui
 
 **Live check (me):** Vercel auto-redeployed `b5dee14` ✅; on https://studysprint-henna-eta.vercel.app/ the new design shows and the full flow works ✅ (AC30). Ticket 06 checkboxes ticked.
 
+### Final sweep against the assignment (Claude)
+- Deliverables checked: repo ✅; live URL (home, deck, study → 200; new design live) ✅; PRD with exact messages, out of scope, data model + RLS SQL, Leitner rules ✅; 6 tickets with dependencies, deploy only blocked by 01 ✅; `npm test` screenshot 24/24 incl. all 6 required tests ✅; `git log --oneline` screenshot (mine, `screenshots/git-log-oneline.png`) ✅; 5 reflection answers ✅.
+- **No secrets:** searched the full history of every branch for `sb_secret_…`, `service_role`, a filled `SUPABASE_SECRET_KEY=`, JWTs → none (only this log's own description); no `.env` file ever tracked; live page source clean ✅.
+- Branch per ticket: `ticket-1` … `ticket-6` on GitHub ✅ (plus `stretch-ci`).
+- Not checkable from the repo: CLAUDE.md word-for-word vs the PDF; RLS actually on in the Supabase dashboard.
+- Added a proper `README.md` (live URL, features, Leitner rules, stack, run locally, commands, tests + CI badge, links to PRD/tickets/log/screenshots). Left the old commit typo `4164bb4 BUILD_LOD.md` as is (would mean rewriting pushed history).
+
 
 ### Stretch goal — GitHub Action runs `npm test` on every push
 Branch `stretch-ci`. File `.github/workflows/test.yml`: on every push and pull request → Ubuntu, Node 22 (npm cache) → `npm ci` → `npm test`. No secrets needed (tests cover only pure functions). No new npm packages. Lockfile in sync (`npm ls` clean).
