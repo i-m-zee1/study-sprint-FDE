@@ -18,19 +18,19 @@ Reusable as a playbook for future projects.
 | 3 | Tickets (to-tickets) | ✅ c37df4e |
 | 4 | Supabase database + .env.local | ✅ |
 | 5 | GitHub push | ✅ |
-| 6 | Build tickets 01, 03, 04, 05 with tests | ⬜ |
-| 7 | Deploy to Vercel = ticket 02 (right after ticket 01; auto-redeploy after) | ⬜ |
-| 8 | Submit + reflection | ⬜ |
+| 6 | Build tickets 01, 03–06 with tests | ✅ 24 tests + stretch: GitHub Action |
+| 7 | Deploy to Vercel = ticket 02 (right after ticket 01; auto-redeploy after) | ✅ 2c7faef |
+| 8 | Submit + reflection | ✅ (submit the 7 items) |
 
 ### Deliverables
 
 - [x] 1. GitHub repo link (https://github.com/i-m-zee1/study-sprint-FDE)
-- [ ] 2. Live Vercel URL (create deck, add cards, study) — https://studysprint-henna-eta.vercel.app/ (decks ✅; cards + study pending)
+- [x] 2. Live Vercel URL (create deck, add cards, study) — https://studysprint-henna-eta.vercel.app/ (full flow checked live after tickets 05 and 06)
 - [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
 - [x] 4. Tickets folder in repo (.scratch/studysprint/issues/)
 - [x] 5. Screenshot: `npm test` passing (≥ 6 tests) — `screenshots/npm-test-passing.png` (24/24, after ticket 05)
 - [x] 6. Screenshot: `git log --oneline` (≥ 6 commits) — `screenshots/git-log-oneline.png` (22 commits up to `95c87fa`)
-- [ ] 7. Reflection (5 answers)
+- [x] 7. Reflection (5 answers) — drafted at the end of this log; reword before submitting
 
 ---
 
