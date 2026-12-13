@@ -5,7 +5,7 @@ Reusable as a playbook for future projects.
 
 - Repo: https://github.com/i-m-zee1/study-sprint-FDE
 - Local folder: `c:\react_projects\study-sprint-FDE` (used instead of `studysprint`)
-- Live URL: _TBD (Phase 7)_
+- Live URL: https://studysprint-henna-eta.vercel.app/
 - Started: 2026-12-13
 
 ## Progress checklist
@@ -25,7 +25,7 @@ Reusable as a playbook for future projects.
 ### Deliverables
 
 - [x] 1. GitHub repo link (https://github.com/i-m-zee1/study-sprint-FDE)
-- [ ] 2. Live Vercel URL (create deck, add cards, study)
+- [ ] 2. Live Vercel URL (create deck, add cards, study) — https://studysprint-henna-eta.vercel.app/ (decks ✅; cards + study pending)
 - [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
 - [x] 4. Tickets folder in repo (.scratch/studysprint/issues/)
 - [ ] 5. Screenshot: `npm test` passing (≥ 6 tests)
@@ -278,7 +278,25 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/01-create-and-
 
 **Manual check to do (me):** `npm run dev` → empty name, 81-char name (error shown, text kept), `"  Spanish  "` → "Spanish", duplicate name allowed, newest on top without refresh.
 
-**Commit:** `feat: create and list decks`
+**Commit:** ✅ `ef5e873 feat: create and list decks` → merged into `main`, pushed.
+
+### Ticket 02 — Deploy to Vercel (Phase 7)
+Branch `ticket-2`. Dashboard-only ticket (`ready-for-human`), no `/implement`.
+
+Pre-deploy check (Claude): `lib/supabase.ts` has `import "server-only"`; client form imports only the server action; home page dynamic (`connection()`) + `revalidatePath("/")`; `npm test` 6/6 ✅; `npm run build` ✅; `.gitignore` still has `.env*`.
+
+Steps done in Vercel:
+1. vercel.com → log in with GitHub → **Add New… → Project** → Import `study-sprint-FDE`; preset **Next.js**, build settings untouched, production branch `main`.
+2. **Before Deploy**: Environment Variables `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (all environments).
+3. **Deploy** → live at **https://studysprint-henna-eta.vercel.app/**
+
+Live checks:
+- Home page HTTP 200; created "Spanish verbs" → appears in the list (AC1 on Vercel) ✅
+- Page source has 0 matches for `sb_secret` / `service_role` / `SUPABASE_SECRET` (AC28) ✅
+- No `.env` file tracked in git (AC29) ✅
+- Auto-redeploy: this commit's push to `main` should trigger a new deployment without clicking anything — check Vercel → Deployments.
+
+**Commit:** `docs: deploy to Vercel, record live URL`
 
 ---
 
