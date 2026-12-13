@@ -363,7 +363,7 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/04-study-with-
 **Claude review of ticket 04 (after merge):** 24/24 tests pass. All 4 required Leitner tests present by name (box 2 → 3, box 5 stays 5, box 4 wrong → 1, boxes 3,1,2 → box-1 card first) + injected-shuffle order, no input mutation, Fisher–Yates returns each item once. `orderForStudy` = shuffle a copy, then stable sort by box (neat way to get "random within a box"). `recordAnswer` re-reads the box from the DB (doesn't trust the browser), type-checks its inputs, revalidates the deck page. `study-session.tsx` (client) imports only the server action ✅. `npm run build` ✅.
 
 ### Ticket 05 — End of session and empty-deck handling
-Branch `ticket-5`. ⏳ In progress.
+Branch `ticket-5`. ✅ Done.
 
 Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/05-session-end-and-empty-deck.md`
 
@@ -385,6 +385,8 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/05-session-end
 **Manual check to do (me):** new deck → no "Study this deck"; open `/decks/<id>/study` directly → "This deck has no cards yet" + link (AC17). Add 3 cards → study: 2 × "Got it", 1 × "Missed it" → "Session complete — 2 right, 1 missed" (AC27) → "Study again" → the missed card (box 1) comes first. Then on the live URL: create deck → add cards → complete a session (AC30).
 
 **Commit:** ✅ `96ca6c8 feat: session end and empty-deck handling` → fast-forward merged into `main`, pushed (`main` and `ticket-5`).
+
+**Live check (me):** Vercel auto-redeployed `af93580` ✅; on https://studysprint-henna-eta.vercel.app/ a full study session works ✅ (AC30). Ticket 05 checkboxes ticked.
 
 ---
 

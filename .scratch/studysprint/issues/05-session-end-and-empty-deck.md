@@ -6,10 +6,12 @@
 
 **Status:** ready-for-agent
 
-- [ ] After the last card, "Session complete — X right, Y missed" is shown with correct counts (AC27)
-- [ ] "Study again" starts a new session, re-ordered by the updated boxes (AC27)
-- [ ] "Study this deck" is hidden on a deck with no cards (AC17)
-- [ ] Study page of an empty deck shows "This deck has no cards yet" with a link back to the deck (AC17)
-- [ ] After merge and push, auto-redeploy succeeds; on the live URL a user can create a deck, add cards and complete a study session (AC30)
+- [x] After the last card, "Session complete — X right, Y missed" is shown with correct counts (AC27)
+- [x] "Study again" starts a new session, re-ordered by the updated boxes (AC27)
+- [x] "Study this deck" is hidden on a deck with no cards (AC17)
+- [x] Study page of an empty deck shows "This deck has no cards yet" with a link back to the deck (AC17)
+- [x] After merge and push, auto-redeploy succeeds; on the live URL a user can create a deck, add cards and complete a study session (AC30)
 
 ## Comments
+
+- Done in `96ca6c8` (merged to `main` as `af93580`). Session counts, "Study again" (reload → re-ordered by saved boxes), hidden Study button and empty-deck message are in place; 24/24 tests pass. Vercel auto-redeployed, and a full study session works on the live URL (AC30).
