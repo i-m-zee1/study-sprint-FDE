@@ -355,6 +355,8 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/04-study-with-
 
 **Manual check to do (me):** deck with several cards in different boxes → "Study this deck" → lower boxes first; only front until "Show answer"; "Got it"/"Missed it" → next card, "n / total" moves; back on the deck page the boxes changed (right +1, max 5; wrong → 1); refresh study page → fresh session; "← Back to deck" works. (Failure path: e.g. stop Wi-Fi before pressing → "Couldn't save — try again", same card.)
 
+**Commit:** ✅ `c97dba0 feat: study a deck with Leitner boxes` → fast-forward merged into `main`, pushed (`main` and `ticket-4`).
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
