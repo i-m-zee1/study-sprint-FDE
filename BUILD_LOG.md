@@ -86,12 +86,113 @@ git commit -m "chore: project setup, skills config and CLAUDE.md"
 ```
 Checkpoint: `git log --oneline` shows the setup commit (on top of the GitHub "Initial commit").
 
+**What actually happened**
+- `/plugin` isn't available in the VS Code extension → had to install the Claude Code CLI.
+- `npm install -g @anthropic-ai/claude-code` left a 1 KB placeholder `claude.exe` ("Unsupported 16-Bit Application" error), because npm skipped the install script.
+  Fix: `node "C:\nvm4w\nodejs\node_modules\@anthropic-ai\claude-code\install.cjs"` downloads the real binary.
+- Plugins installed from the CLI, then the setup skill ran → created `docs/agents/` (issue-tracker.md, triage-labels.md, domain.md) and appended an "Agent skills" section to CLAUDE.md.
+  Issue tracker = local markdown under `.scratch/<feature>/`.
+- ✅ Commit `ce6f5fb chore: project setup, skills config and CLAUDE.md`
+- `screenshots/` folder holds submission screenshots (no secrets — never screenshot .env.local or Supabase keys).
+
+---
+
+## Phase 2 — PRD
+
+### 2.1 Get grilled
+Note: in mattpocock-skills v1.3.1 the skill is named `grilling` (`/mattpocock-skills:grilling`), not `grill-me`.
+
+Prompt used:
+```
+/mattpocock-skills:grilling I want to build StudySprint, a flashcard app.
+Users create decks, add cards (front = question, back = answer), and study a deck.
+Study mode uses Leitner boxes: a correct answer moves the card up one box (max 5),
+a wrong answer sends it back to box 1, and lower boxes are shown first.
+Stack: Next.js on Vercel, Supabase Postgres. No login, no AI.
+This is a 2-hour assignment, so keep the MVP tiny.
+Ask at most 8 questions, the ones with the biggest impact on scope.
+```
+
+Questions & answers: _(filled in below as we go)_
+
+**Round 1**
+| # | Question | Recommendation | My answer |
+|---|---|---|---|
+| 1 | Study session shape | One pass, end screen "Session complete — X right, Y missed" + Study again | ✅ (a) one pass |
+| 2 | "Comes back less often" via box order only, no dates | Yes | ✅ yes |
+| 3 | Same-box order: oldest first | Oldest `created_at` first | ❌ "ascending order 1,2,3" — needs clarifying (round 2) |
+| 4 | Add only, no edit/delete | Add only | ❌ full create, edit, delete for decks and cards — conflicts with assignment Part 2.2 (round 2) |
+| 5 | Deck page lists cards + box + Study button | Yes | ✅ yes |
+| 6 | Exact validation messages, trimmed | Yes | ✅ yes |
+| 7 | Flip → Got it/Missed it → save immediately | Yes | ✅ yes |
+| 8 | Empty deck message, hide Study button | Yes | ✅ yes |
+
+**Round 2 (follow-ups)**
+| # | Question | Recommendation | My answer |
+|---|---|---|---|
+| 3b | Tie-break within the same box | Oldest first | ❌ **DISAGREED → random within each box** (a fixed order lets you memorise the sequence instead of the answers) |
+| 4b | Cut edit/delete to match assignment scope | Create + list only; delete deck = stretch | ✅ yes — cut |
+
+➡️ **Graded disagreement = Q3b** (random order within a box instead of oldest-first).
+
+Stop prompt used:
+```
+Stop grilling. List every decision we've made, then list the open questions
+with your recommended default for each. I accept all the defaults.
+```
+
+### Final decision list (all defaults accepted)
+
+**Decisions**
+1. Scope: create + list decks; add + list cards; study a deck. Nothing else.
+2. Study session = one pass: every card shown once; ends with "Session complete — X right, Y missed" + "Study again".
+3. Leitner: correct → box + 1 (max 5); wrong → box 1. New cards start in box 1.
+4. Order: box ascending; **random shuffle within the same box** (shuffle injected so tests are deterministic).
+5. "Less often" = box ordering only; no dates/scheduling columns.
+6. Deck page lists each card's front, back, box + add-card form + "Study this deck".
+7. Validation (trimmed; server-side, DB checks as backstop): "Front is required", "Back is required", "Front must be 200 characters or less", "Back must be 200 characters or less", "Deck name is required", "Deck name must be 80 characters or less".
+8. Answer flow: front → flip → back + Got it / Missed it → box saved immediately → next card.
+9. Empty deck: study page shows "This deck has no cards yet" + link back; Study button hidden on deck page.
+10. Edit/delete for decks and cards cut; delete deck (with "Are you sure?") is a stretch goal.
+
+**Open questions → accepted defaults**
+- Data model: assignment SQL exactly (decks, cards; RLS on, no policies).
+- Security: all DB calls server-side via `lib/supabase.ts` with `SUPABASE_SECRET_KEY`.
+- Deck list order: newest first. Card list order on deck page: oldest first.
+- Duplicate deck names / duplicate cards: allowed.
+- Deck list shows card count per deck: no (stretch).
+- Study session state: client memory only; refresh restarts the session.
+- Mid-session save failure: show "Couldn't save — try again", stay on the card.
+- Unknown deck id: Next.js 404 page.
+- Pages: `/`, `/decks/[id]`, `/decks/[id]/study`.
+- Tests: Vitest unit tests on `lib/leitner.ts` and `lib/validation.ts` (pure functions); no E2E.
+
+### 2.2 Cut the scope — check
+Out of scope (confirmed): login/accounts/sharing · editing or deleting decks/cards (delete deck = stretch) · images, rich text, import/export · statistics, charts, streaks, reminders · any paid service or API key besides Supabase · AI.
+
+### 2.3 Write the PRD
+Prompt: `/mattpocock-skills:to-spec`
+
+- Test seams proposed and confirmed: **Leitner module** (`nextBox`, `orderForStudy` with injected shuffle) + **validation module** (`validateCard`, `validateDeckName`). No automated tests for server actions/Supabase/pages (manual check in dev + Vercel).
+- ✅ PRD written to `.scratch/studysprint/spec.md` with `Status: ready-for-agent`.
+  Contains: 47 user stories, exact validation messages, exact Leitner rules table, data model (RLS on, no policies), required tests, out-of-scope list.
+- Review against the 2.3 checklist found 2 gaps, fixed by Claude:
+  1. No explicit **Acceptance Criteria** section → added AC1–AC30 (decks, cards, study, security/deploy), each marked [T] automated test or [M] manual check, with exact messages.
+  2. Data model lacked length limits → added `char_length` checks (name 1–80, front/back 1–200) and the full SQL.
+- ✅ Final checklist: problem & users ✅ · user stories ✅ · testable acceptance criteria ✅ · out of scope ✅ · data model ✅ · exact Leitner rules ✅
+
+### 2.4 Commit the PRD
+```
+git add .
+git commit -m "docs: PRD for StudySprint"
+```
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
 
-1. Which /grill-me recommendation did I disagree with, and why? — _TBD_
-2. What did I cut from scope, and why? — _TBD_
+1. Which /grill-me recommendation did I disagree with, and why? — Q3: it recommended showing same-box cards oldest first; I chose random order within a box, because a fixed order lets you memorise the sequence instead of the answers. Kept testable by injecting the shuffle.
+2. What did I cut from scope, and why? — I first asked for full create/edit/delete for decks and cards, then cut it back to create + list only (delete deck = stretch), because it would have doubled the server actions and tests inside a 35-minute build budget. Also out: login, images/import, stats, dates/scheduling.
 3. One bug/mistake a test or `git diff` caught — _TBD_
 4. CLAUDE.md rules vs a skill like tdd — _TBD_
 5. Why .env.local is never committed; where keys live in production — _TBD_
