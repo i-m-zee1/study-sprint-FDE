@@ -28,3 +28,11 @@ export const shuffle: Shuffle = (items) => {
   }
   return result;
 };
+
+// How many cards sit in each box: index 0 is box 1, index 4 is box 5.
+// Always five numbers, so empty boxes show as 0.
+export function countByBox(cards: { box: number }[]): number[] {
+  const counts = Array<number>(TOP_BOX).fill(0);
+  for (const card of cards) counts[card.box - FIRST_BOX]++;
+  return counts;
+}

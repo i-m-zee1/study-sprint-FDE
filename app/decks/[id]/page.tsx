@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCards, getDeckOrNotFound, type Card } from "@/lib/decks";
+import { countByBox } from "@/lib/leitner";
 import {
   backLink,
   buttonPrimary,
@@ -49,9 +50,26 @@ async function DeckContent({ id }: { id: string }) {
           </Link>
         )}
       </header>
+      {hasCards && <BoxCounts cards={cards} />}
       <CardList cards={cards} />
       <AddCardForm deckId={deck.id} />
     </>
+  );
+}
+
+// How many cards are in each Leitner box, e.g. "Box 1 · 3".
+function BoxCounts({ cards }: { cards: Card[] }) {
+  return (
+    <ul aria-label="Cards per box" className="flex flex-wrap gap-2">
+      {countByBox(cards).map((count, i) => (
+        <li
+          key={i}
+          className="rounded-full bg-accent/10 px-3 py-1 text-sm font-bold text-accent"
+        >
+          Box {i + 1} · {count}
+        </li>
+      ))}
+    </ul>
   );
 }
 

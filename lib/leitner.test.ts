@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, orderForStudy, shuffle } from "./leitner";
+import { countByBox, nextBox, orderForStudy, shuffle } from "./leitner";
 
 describe("nextBox", () => {
   it("moves a card in box 2 answered correctly to box 3", () => {
@@ -68,5 +68,20 @@ describe("shuffle", () => {
     const items = [1, 2, 3, 4, 5, 6, 7, 8];
     shuffle(items);
     expect(items).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+});
+
+describe("countByBox", () => {
+  it("counts cards in boxes 1, 1, 3 and 5 as [2, 0, 1, 0, 1]", () => {
+    const cards = [{ box: 1 }, { box: 1 }, { box: 3 }, { box: 5 }];
+    expect(countByBox(cards)).toEqual([2, 0, 1, 0, 1]);
+  });
+
+  it("returns five zeros for a deck with no cards", () => {
+    expect(countByBox([])).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("always lists all five boxes, even when only one is used", () => {
+    expect(countByBox([{ box: 4 }, { box: 4 }])).toEqual([0, 0, 0, 2, 0]);
   });
 });

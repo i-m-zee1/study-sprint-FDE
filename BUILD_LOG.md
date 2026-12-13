@@ -18,7 +18,7 @@ Reusable as a playbook for future projects.
 | 3 | Tickets (to-tickets) | ✅ c37df4e |
 | 4 | Supabase database + .env.local | ✅ |
 | 5 | GitHub push | ✅ |
-| 6 | Build tickets 01, 03–06 with tests | ✅ 24 tests + stretch: GitHub Action |
+| 6 | Build tickets 01, 03–06 with tests | ✅ 27 tests + stretch: GitHub Action, box counts |
 | 7 | Deploy to Vercel = ticket 02 (right after ticket 01; auto-redeploy after) | ✅ 2c7faef |
 | 8 | Submit + reflection | ✅ (submit the 7 items) |
 
@@ -445,6 +445,16 @@ Commit `ci: run npm test on every push` → merged into `main`, pushed. Check: G
 - Reflection answers drafted from this log (below) — reword in my own words before submitting.
 - Final check: `git status` → "nothing to commit, working tree clean" + "up to date with 'origin/main'".
 - Note: commit `4164bb4 BUILD_LOD.md updated` doesn't follow the `type: message` style (and has a typo); left as is because rewriting pushed history isn't worth the risk.
+
+
+### Stretch goal — Card counts per box (deck page)
+Prompt: "add card counts per box stretch goal" → Claude showed a plan first (CLAUDE.md rule), I approved **deck page only** (home page would need an extra query across all cards).
+Branch `stretch-box-counts`.
+- **TDD:** 3 tests written first in `lib/leitner.test.ts` → red (`countByBox is not a function`, 3 failed / 24 passed) → `countByBox(cards)` added to `lib/leitner.ts` (always 5 numbers, index 0 = box 1) → green **27/27**.
+  - boxes 1, 1, 3, 5 → `[2, 0, 1, 0, 1]`; no cards → `[0, 0, 0, 0, 0]`; only box 4 used → `[0, 0, 0, 2, 0]`
+- **UI:** `BoxCounts` in `app/decks/[id]/page.tsx` — a wrapping row of accent pills "Box N · count" (`<ul aria-label="Cards per box">`) between the header and the card list; hidden for an empty deck. Reuses the cards the page already loads → no new query, no server/DB change, no new packages.
+- Checks: `tsc` ✅, lint ✅, `npm run build` ✅; dev server (my existing one on :3000) deck page shows "Box 1 · 1, Box 2 · 1, Box 3 · 1, Box 4 · 0, Box 5 · 0" ✅.
+- Commit `feat: show card counts per box on the deck page` → merged into `main`, pushed → Vercel redeploy + GitHub Action.
 
 ---
 
