@@ -384,6 +384,8 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/05-session-end
 
 **Manual check to do (me):** new deck → no "Study this deck"; open `/decks/<id>/study` directly → "This deck has no cards yet" + link (AC17). Add 3 cards → study: 2 × "Got it", 1 × "Missed it" → "Session complete — 2 right, 1 missed" (AC27) → "Study again" → the missed card (box 1) comes first. Then on the live URL: create deck → add cards → complete a session (AC30).
 
+**Commit:** ✅ `96ca6c8 feat: session end and empty-deck handling` → fast-forward merged into `main`, pushed (`main` and `ticket-5`).
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
