@@ -298,6 +298,29 @@ Live checks:
 
 **Commit:** `docs: deploy to Vercel, record live URL`
 
+### Ticket 03 — Add and list cards on the deck page
+Branch `ticket-3`.
+
+Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/03-add-and-list-cards.md`
+
+**Plan (approved by me):** `validateCard` test-first; `addCard` server action (validates on the server, nothing saved on error); deck page `/decks/[id]` (name, link home, cards oldest first with "Box N", add-card form); unknown id → 404, and a malformed (non-uuid) id also → 404. No new packages.
+
+**What happened**
+- **TDD (red → green, one test at a time)** in `lib/validation.test.ts`, seam `validateCard(front, back)`: empty front → "Front is required"; spaces-only front; empty back → "Back is required"; spaces-only back; 201-char front → "Front must be 200 characters or less"; 201-char back. Each was red first, then minimal code. The last three tests — 200/200 accepted (AC12), front error wins when both invalid (AC13), trimmed before check and save (AC14) — passed as soon as they were written, because the earlier steps already produced that behaviour; they lock it in. **15 tests pass** (6 deck + 9 card).
+- Files: `lib/validation.ts` (`validateCard`, `CARD_SIDE_MAX = 200`), `app/actions.ts` (`addCard(deckId, prevState, formData)` — like `createDeck`, the PRD's `addCard(deckId, front, back)` became the `useActionState` signature; `deckId` is bound with `.bind`; `box` left to the DB default of 1; `revalidatePath('/decks/<id>')`), `app/decks/[id]/page.tsx` (server, params read inside `<Suspense>` as Cache Components requires; `.maybeSingle()` → `notFound()`; Postgres error `22P02` (not a uuid) → `notFound()`; cards ordered `created_at` ascending), `app/decks/[id]/add-card-form.tsx` (client, imports only the server action; no `maxLength`, so the server's 200-char error can be seen).
+- Checks: `npx tsc --noEmit` ✅, `npm run lint` ✅, `npm test` 15/15 ✅, `npm run build` ✅ (`/decks/[id]` = ◐ Partial Prerender). `.next/static` has no Supabase URL/key/code ✅ (AC28).
+- Dev smoke test: existing deck page renders name, link home, "No cards yet", form ✅; `/decks/00000000-…-000000000000` and `/decks/abc` show "This page could not be found" ✅ (AC7).
+- **Finding:** the 404 page is shown but the HTTP status is **200** (with a `noindex` tag). Next docs: when `notFound()` runs inside `<Suspense>`, the response has already started streaming, so the status can't change. A true 404 status would need reading params outside Suspense, which Cache Components forbids. Accepted: AC7 asks that the 404 page is *shown*.
+
+**Code review** (`/mattpocock-skills:code-review`, Standards + Spec sub-agents in parallel)
+- Standards: no hard violations (server-side validation ✅, secret key server-only ✅, no new packages ✅, files < 200 lines ✅). Smells (judgement calls): front/back checks have the same shape; form-reading line repeated in `createDeck`/`addCard`; terse `f`/`b` names; the form decides which field is invalid with `error.startsWith("Front")` (wording-coupled); Postgres code `22P02` lives in the page.
+- Spec: AC8–AC14 implemented and tested exactly; duplicates allowed; link home ✅; no "Study" button (ticket 04). Notes: 404 status 200 (above); `.length` (UTF-16) vs Postgres `char_length` for emoji (app is stricter — harmless); `deckId` from the client isn't checked, but a bad one is rejected by the DB (bad uuid / foreign key) and nothing is saved.
+- **Fixed after review:** renamed `f`/`b` → `trimmedFront`/`trimmedBack` (tests still 15/15).
+- Left as is: the `startsWith` aria-invalid coupling and the repeated shapes — small, readable, and fixing them would add a `field` to the tested result type for little gain.
+
+**Manual check to do (me):** `npm run dev` → click a deck; add a valid card → appears at the bottom with "Box 1" (AC15); empty / spaces-only front and back, 201-char front and back (error shown, text kept, nothing saved); 200-char sides accepted; both invalid → front error; duplicate card allowed; `/decks/<made-up id>` → 404 page.
+**After merge + push:** Vercel auto-redeploys; add a card on the live URL.
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way

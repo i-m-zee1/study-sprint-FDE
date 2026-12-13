@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabase } from "@/lib/supabase";
-import { validateDeckName } from "@/lib/validation";
+import { validateCard, validateDeckName } from "@/lib/validation";
 
 // `name` echoes what was typed so the form keeps it after a validation error.
 export type CreateDeckState = { error: string | null; name: string };
@@ -26,4 +26,32 @@ export async function createDeck(
 
   revalidatePath("/");
   return { error: null, name: "" };
+}
+
+// `front` and `back` echo what was typed so the form keeps them after an error.
+export type AddCardState = { error: string | null; front: string; back: string };
+
+export async function addCard(
+  deckId: string,
+  _prev: AddCardState,
+  formData: FormData,
+): Promise<AddCardState> {
+  const rawFront = formData.get("front");
+  const rawBack = formData.get("back");
+  const front = typeof rawFront === "string" ? rawFront : "";
+  const back = typeof rawBack === "string" ? rawBack : "";
+  const result = validateCard(front, back);
+  if (!result.ok) return { error: result.error, front, back };
+
+  // box is left out: the database default puts every new card in box 1.
+  const { error } = await getSupabase()
+    .from("cards")
+    .insert({ deck_id: deckId, front: result.front, back: result.back });
+  if (error) {
+    console.error("addCard failed:", error.message);
+    return { error: "Couldn't save the card — try again", front, back };
+  }
+
+  revalidatePath(`/decks/${deckId}`);
+  return { error: null, front: "", back: "" };
 }

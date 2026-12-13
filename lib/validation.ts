@@ -12,3 +12,23 @@ export function validateDeckName(name: string): DeckNameResult {
   }
   return { ok: true, name: trimmed };
 }
+
+export type CardResult =
+  | { ok: true; front: string; back: string }
+  | { ok: false; error: string };
+
+const CARD_SIDE_MAX = 200;
+
+export function validateCard(front: string, back: string): CardResult {
+  const trimmedFront = front.trim();
+  if (trimmedFront === "") return { ok: false, error: "Front is required" };
+  if (trimmedFront.length > CARD_SIDE_MAX) {
+    return { ok: false, error: "Front must be 200 characters or less" };
+  }
+  const trimmedBack = back.trim();
+  if (trimmedBack === "") return { ok: false, error: "Back is required" };
+  if (trimmedBack.length > CARD_SIDE_MAX) {
+    return { ok: false, error: "Back must be 200 characters or less" };
+  }
+  return { ok: true, front: trimmedFront, back: trimmedBack };
+}
