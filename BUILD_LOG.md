@@ -15,19 +15,19 @@ Reusable as a playbook for future projects.
 | 0 | Setup check | ✅ |
 | 1 | .gitignore, skills, CLAUDE.md, first commit | ✅ ce6f5fb |
 | 2 | PRD (grill-me → to-spec) | ✅ a0dcf67 |
-| 3 | Tickets (to-tickets) | ✅ files written (commit pending) |
-| 4 | Supabase database + .env.local | ⬜ |
-| 5 | GitHub push | ⬜ |
+| 3 | Tickets (to-tickets) | ✅ c37df4e |
+| 4 | Supabase database + .env.local | ✅ |
+| 5 | GitHub push | ✅ |
 | 6 | Build tickets 01, 03, 04, 05 with tests | ⬜ |
 | 7 | Deploy to Vercel = ticket 02 (right after ticket 01; auto-redeploy after) | ⬜ |
 | 8 | Submit + reflection | ⬜ |
 
 ### Deliverables
 
-- [ ] 1. GitHub repo link
+- [x] 1. GitHub repo link (https://github.com/i-m-zee1/study-sprint-FDE)
 - [ ] 2. Live Vercel URL (create deck, add cards, study)
 - [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
-- [x] 4. Tickets folder in repo (.scratch/studysprint/issues/, commit pending)
+- [x] 4. Tickets folder in repo (.scratch/studysprint/issues/)
 - [ ] 5. Screenshot: `npm test` passing (≥ 6 tests)
 - [ ] 6. Screenshot: `git log --oneline` (≥ 6 commits)
 - [ ] 7. Reflection (5 answers)
@@ -209,11 +209,53 @@ Prompt: `/mattpocock-skills:to-tickets` (read the PRD at `.scratch/studysprint/s
 
 Dependency graph: `01 → 02`, `01 → 03 → 04 → 05` (03 could run in parallel with 02; done in order in practice).
 
-**Next:** commit
+**Commit:** ✅ `c37df4e docs: tickets`
 ```
 git add .
 git commit -m "docs: tickets"
 ```
+
+**Review fix (Claude):** the breakdown had no UI-polish ticket, but assignment Part 6.3 needs one built with the `frontend-design` skill → added
+| 06 | Polished, mobile-friendly UI (warm off-white, one accent, flip card, Got it / Missed it, 375 px, reduced motion) | 04, 05 | AC18, AC25–AC27, AC30 | ready-for-agent |
+
+6 tickets total (grading wants 4–6). Commit: `docs: add polished UI ticket`.
+
+---
+
+## Phase 4 — Supabase database ✅
+- Project `studysprint` created; table SQL run in SQL Editor **including both `enable row level security` lines** (confirmed by user).
+- `.env.local` created with `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (values never printed/committed).
+- `git check-ignore -v .env.local` → ignored ✅. User also added an explicit `.env.local` line to `.gitignore` (redundant with `.env*`, harmless).
+
+## Phase 5 — GitHub ✅
+- Repo was cloned from GitHub, so `origin` already existed → `git push` (no `remote add` needed).
+- Checkpoint: repo shows CLAUDE.md, docs, PRD, tickets, **no** `.env.local`.
+
+---
+
+## Phase 6 — Build the tickets
+
+Rhythm per ticket:
+```
+git checkout main
+git checkout -b ticket-N
+/clear
+/mattpocock-skills:implement .scratch/studysprint/issues/0N-....md
+(review plan → tests red → green)
+npm test
+npm run dev          ← try it by hand at http://localhost:3000
+npm run build
+git status
+git diff
+git add .
+git commit -m "feat: ..."
+git checkout main
+git merge ticket-N
+git push
+```
+
+### Ticket 01 — Create and list decks
+Branch `ticket-1` created. ⏳ In progress.
 
 ---
 
