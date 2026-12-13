@@ -427,6 +427,11 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/06-polished-ui
 
 **Live check (me):** Vercel auto-redeployed `b5dee14` ✅; on https://studysprint-henna-eta.vercel.app/ the new design shows and the full flow works ✅ (AC30). Ticket 06 checkboxes ticked.
 
+
+### Stretch goal — GitHub Action runs `npm test` on every push
+Branch `stretch-ci`. File `.github/workflows/test.yml`: on every push and pull request → Ubuntu, Node 22 (npm cache) → `npm ci` → `npm test`. No secrets needed (tests cover only pure functions). No new npm packages. Lockfile in sync (`npm ls` clean).
+Commit `ci: run npm test on every push` → merged into `main`, pushed. Check: GitHub repo → **Actions** tab → "Tests" run is green.
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way

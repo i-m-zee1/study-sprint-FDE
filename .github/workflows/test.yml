@@ -1,0 +1,19 @@
+# Runs the unit tests on every push and pull request.
+# No secrets needed: the tests only cover pure functions (lib/leitner.ts, lib/validation.ts).
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
