@@ -15,11 +15,11 @@ Reusable as a playbook for future projects.
 | 0 | Setup check | ✅ |
 | 1 | .gitignore, skills, CLAUDE.md, first commit | ✅ ce6f5fb |
 | 2 | PRD (grill-me → to-spec) | ✅ a0dcf67 |
-| 3 | Tickets (to-tickets) | ⬜ |
+| 3 | Tickets (to-tickets) | ✅ files written (commit pending) |
 | 4 | Supabase database + .env.local | ⬜ |
 | 5 | GitHub push | ⬜ |
-| 6 | Build tickets 1–4 with tests | ⬜ |
-| 7 | Deploy to Vercel (right after ticket 1) | ⬜ |
+| 6 | Build tickets 01, 03, 04, 05 with tests | ⬜ |
+| 7 | Deploy to Vercel = ticket 02 (right after ticket 01; auto-redeploy after) | ⬜ |
 | 8 | Submit + reflection | ⬜ |
 
 ### Deliverables
@@ -27,7 +27,7 @@ Reusable as a playbook for future projects.
 - [ ] 1. GitHub repo link
 - [ ] 2. Live Vercel URL (create deck, add cards, study)
 - [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
-- [ ] 4. Tickets folder in repo
+- [x] 4. Tickets folder in repo (.scratch/studysprint/issues/, commit pending)
 - [ ] 5. Screenshot: `npm test` passing (≥ 6 tests)
 - [ ] 6. Screenshot: `git log --oneline` (≥ 6 commits)
 - [ ] 7. Reflection (5 answers)
@@ -185,6 +185,34 @@ Prompt: `/mattpocock-skills:to-spec`
 ```
 git add .
 git commit -m "docs: PRD for StudySprint"
+```
+
+---
+
+## Phase 3 — Tickets
+
+Prompt: `/mattpocock-skills:to-tickets` (read the PRD at `.scratch/studysprint/spec.md` + this log)
+
+**First proposal:** 4 build tickets (decks → cards → study → session end) + deploy as ticket 05, blocked only by 01.
+
+**My change:** "deploy early, then every later change redeploys itself" → deploy moved to **ticket 02**, right after 01. The Vercel project is connected to GitHub so every push to `main` auto-redeploys; each later ticket ends with a check on the live URL.
+
+**Final tickets** (`.scratch/studysprint/issues/`):
+
+| # | Ticket | Blocked by | Covers | Status |
+|---|---|---|---|---|
+| 01 | Create and list decks (+ scaffold, Vitest, server-only Supabase module, `validateDeckName`) | — | AC1–AC6, AC28 | ready-for-agent |
+| 02 | Deploy to Vercel with auto-redeploy | 01 | AC1 live, AC29 | ready-for-human (dashboard work) |
+| 03 | Add and list cards on the deck page (`validateCard`, 404) | 01 | AC7–AC16 | ready-for-agent |
+| 04 | Study a deck with Leitner boxes (`nextBox`, `orderForStudy`, flip, save, progress, save-failure) | 03 | AC18–AC26 | ready-for-agent |
+| 05 | End of session and empty-deck handling (+ full live check) | 04 | AC17, AC27, AC30 | ready-for-agent |
+
+Dependency graph: `01 → 02`, `01 → 03 → 04 → 05` (03 could run in parallel with 02; done in order in practice).
+
+**Next:** commit
+```
+git add .
+git commit -m "docs: tickets"
 ```
 
 ---
