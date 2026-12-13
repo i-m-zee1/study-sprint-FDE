@@ -28,7 +28,7 @@ Reusable as a playbook for future projects.
 - [ ] 2. Live Vercel URL (create deck, add cards, study) — https://studysprint-henna-eta.vercel.app/ (decks ✅; cards + study pending)
 - [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
 - [x] 4. Tickets folder in repo (.scratch/studysprint/issues/)
-- [ ] 5. Screenshot: `npm test` passing (≥ 6 tests)
+- [x] 5. Screenshot: `npm test` passing (≥ 6 tests) — `screenshots/npm-test-passing.png` (24/24, after ticket 05)
 - [ ] 6. Screenshot: `git log --oneline` (≥ 6 commits)
 - [ ] 7. Reflection (5 answers)
 
@@ -387,6 +387,13 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/05-session-end
 **Commit:** ✅ `96ca6c8 feat: session end and empty-deck handling` → fast-forward merged into `main`, pushed (`main` and `ticket-5`).
 
 **Live check (me):** Vercel auto-redeployed `af93580` ✅; on https://studysprint-henna-eta.vercel.app/ a full study session works ✅ (AC30). Ticket 05 checkboxes ticked.
+
+
+**Claude review of ticket 05 (after merge):** 24/24 tests still pass. End screen text "Session complete — X right, Y missed" + "Study again" (full reload so the server re-orders by the new boxes) ✅. "Study this deck" rendered only when the deck has cards ✅. Empty study page: "This deck has no cards yet." + link back ✅. All app files < 100 lines (CLAUDE.md limit ~200) ✅.
+✅ Deliverable 5: ran `npm test -- --reporter=verbose` (exit 0, 24/24 passed); the real terminal output was rendered to `screenshots/npm-test-passing.png` (PowerShell System.Drawing, Consolas on dark background). Retake after ticket 06 if the count changes.
+
+### Ticket 06 — Polished, mobile-friendly UI (frontend-design)
+⏳ Next.
 
 ---
 
