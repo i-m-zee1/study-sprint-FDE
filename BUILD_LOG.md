@@ -321,6 +321,8 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/03-add-and-lis
 **Manual check to do (me):** `npm run dev` → click a deck; add a valid card → appears at the bottom with "Box 1" (AC15); empty / spaces-only front and back, 201-char front and back (error shown, text kept, nothing saved); 200-char sides accepted; both invalid → front error; duplicate card allowed; `/decks/<made-up id>` → 404 page.
 **After merge + push:** Vercel auto-redeploys; add a card on the live URL.
 
+**Commit:** ✅ `00a7378 feat: add and list cards on the deck page` → fast-forward merged into `main`, pushed (`main` and `ticket-3`).
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
