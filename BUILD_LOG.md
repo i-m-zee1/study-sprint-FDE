@@ -12,9 +12,9 @@ Reusable as a playbook for future projects.
 
 | Phase | What | Status |
 |---|---|---|
-| 0 | Setup check | 🟡 in progress |
-| 1 | .gitignore, skills, CLAUDE.md, first commit | ⬜ |
-| 2 | PRD (grill-me → to-spec) | ⬜ |
+| 0 | Setup check | ✅ |
+| 1 | .gitignore, skills, CLAUDE.md, first commit | ✅ ce6f5fb |
+| 2 | PRD (grill-me → to-spec) | ✅ a0dcf67 |
 | 3 | Tickets (to-tickets) | ⬜ |
 | 4 | Supabase database + .env.local | ⬜ |
 | 5 | GitHub push | ⬜ |
@@ -26,7 +26,7 @@ Reusable as a playbook for future projects.
 
 - [ ] 1. GitHub repo link
 - [ ] 2. Live Vercel URL (create deck, add cards, study)
-- [ ] 3. PRD file in repo
+- [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
 - [ ] 4. Tickets folder in repo
 - [ ] 5. Screenshot: `npm test` passing (≥ 6 tests)
 - [ ] 6. Screenshot: `git log --oneline` (≥ 6 commits)
