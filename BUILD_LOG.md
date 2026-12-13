@@ -330,7 +330,7 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/03-add-and-lis
 Live unknown deck id → shows Next's "404 — This page could not be found" (+ `noindex`), but the HTTP status is 200 because `notFound()` runs inside `<Suspense>` after streaming starts. Expected with Next 16 streaming; AC7 ("shows the 404 page") is met — no fix.
 
 ### Ticket 04 — Study a deck with Leitner boxes
-Branch `ticket-4`. ⏳ In progress.
+Branch `ticket-4`. ✅ Done.
 
 Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/04-study-with-leitner-boxes.md`
 
@@ -356,6 +356,8 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/04-study-with-
 **Manual check to do (me):** deck with several cards in different boxes → "Study this deck" → lower boxes first; only front until "Show answer"; "Got it"/"Missed it" → next card, "n / total" moves; back on the deck page the boxes changed (right +1, max 5; wrong → 1); refresh study page → fresh session; "← Back to deck" works. (Failure path: e.g. stop Wi-Fi before pressing → "Couldn't save — try again", same card.)
 
 **Commit:** ✅ `c97dba0 feat: study a deck with Leitner boxes` → fast-forward merged into `main`, pushed (`main` and `ticket-4`).
+
+**Live check (me):** Vercel auto-redeployed `e9a9a8b` ✅; on https://studysprint-henna-eta.vercel.app/ studying a deck works ✅. Ticket 04 checkboxes ticked.
 
 ---
 
