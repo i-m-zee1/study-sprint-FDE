@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getCards, getDeckOrNotFound } from "@/lib/decks";
+import { getCards, getDeckOrNotFound, type Card } from "@/lib/decks";
 import { AddCardForm } from "./add-card-form";
 
 export default function DeckPage({
@@ -25,24 +25,28 @@ export default function DeckPage({
 
 async function DeckContent({ id }: { id: string }) {
   const deck = await getDeckOrNotFound(id);
+  const cards = await getCards(deck.id);
+  const hasCards = cards !== null && cards.length > 0;
 
   return (
     <>
       <h1 className="text-3xl font-semibold">{deck.name}</h1>
-      <Link
-        href={`/decks/${deck.id}/study`}
-        className="self-start rounded bg-zinc-900 px-4 py-2 text-white"
-      >
-        Study this deck
-      </Link>
-      <CardList deckId={deck.id} />
+      {/* No study session for an empty deck. */}
+      {hasCards && (
+        <Link
+          href={`/decks/${deck.id}/study`}
+          className="self-start rounded bg-zinc-900 px-4 py-2 text-white"
+        >
+          Study this deck
+        </Link>
+      )}
+      <CardList cards={cards} />
       <AddCardForm deckId={deck.id} />
     </>
   );
 }
 
-async function CardList({ deckId }: { deckId: string }) {
-  const cards = await getCards(deckId);
+function CardList({ cards }: { cards: Card[] | null }) {
   if (cards === null) {
     return <p className="text-red-600">Couldn&apos;t load cards — try again.</p>;
   }

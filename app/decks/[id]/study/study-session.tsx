@@ -12,9 +12,25 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
   const [flipped, setFlipped] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rightCount, setRightCount] = useState(0);
+  const [missedCount, setMissedCount] = useState(0);
 
   if (index >= cards.length) {
-    return <p className="text-xl font-semibold">Session complete</p>;
+    return (
+      <section className="flex flex-col gap-4">
+        <p className="text-xl font-semibold">
+          Session complete — {rightCount} right, {missedCount} missed
+        </p>
+        {/* A full reload makes the server re-order the cards by their new boxes. */}
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="self-start rounded bg-zinc-900 px-4 py-2 text-white"
+        >
+          Study again
+        </button>
+      </section>
+    );
   }
 
   const card = cards[index];
@@ -31,6 +47,9 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
       setError("Couldn't save — try again");
       return;
     }
+    // Count only answers that were saved, so a retry never counts twice.
+    if (correct) setRightCount((n) => n + 1);
+    else setMissedCount((n) => n + 1);
     setFlipped(false);
     setIndex(index + 1);
   }

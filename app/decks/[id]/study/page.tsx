@@ -36,6 +36,14 @@ async function StudyContent({ id }: { id: string }) {
       <h1 className="text-3xl font-semibold">Studying: {deck.name}</h1>
       {cards === null ? (
         <p className="text-red-600">Couldn&apos;t load cards — try again.</p>
+      ) : cards.length === 0 ? (
+        <p className="text-zinc-500">
+          This deck has no cards yet.{" "}
+          <Link href={`/decks/${deck.id}`} className="underline">
+            Add some on the deck page
+          </Link>
+          .
+        </p>
       ) : (
         <StudySession cards={orderForStudy(cards, shuffle)} />
       )}

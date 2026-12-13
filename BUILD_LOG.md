@@ -359,6 +359,31 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/04-study-with-
 
 **Live check (me):** Vercel auto-redeployed `e9a9a8b` ✅; on https://studysprint-henna-eta.vercel.app/ studying a deck works ✅. Ticket 04 checkboxes ticked.
 
+
+**Claude review of ticket 04 (after merge):** 24/24 tests pass. All 4 required Leitner tests present by name (box 2 → 3, box 5 stays 5, box 4 wrong → 1, boxes 3,1,2 → box-1 card first) + injected-shuffle order, no input mutation, Fisher–Yates returns each item once. `orderForStudy` = shuffle a copy, then stable sort by box (neat way to get "random within a box"). `recordAnswer` re-reads the box from the DB (doesn't trust the browser), type-checks its inputs, revalidates the deck page. `study-session.tsx` (client) imports only the server action ✅. `npm run build` ✅.
+
+### Ticket 05 — End of session and empty-deck handling
+Branch `ticket-5`. ⏳ In progress.
+
+Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/05-session-end-and-empty-deck.md`
+
+**Plan (approved by me):** keep right/missed counts in the study session (only for saved answers); end screen "Session complete — X right, Y missed" + "Study again"; hide "Study this deck" on an empty deck; empty deck's study page → "This deck has no cards yet" + link to the deck. Decisions: **"Study again" = full page reload** (the server re-reads the saved boxes and re-orders, same path as a refresh; a soft `router.refresh()` + state reset needs extra coordination for no gain). **No new test seam:** the spec's two tested pure modules don't change, the counting is UI state, and AC17/AC27 are manual checks. No new packages.
+
+**What happened**
+- `study-session.tsx`: `rightCount` / `missedCount` in memory, increased only after `recordAnswer` succeeds (a failed save + retry never counts twice); after the last card: "Session complete — X right, Y missed" and a "Study again" button (`window.location.reload()`).
+- `study/page.tsx`: no cards → "This deck has no cards yet. Add some on the deck page" (link to the deck), instead of jumping straight to "Session complete" (the note left by the ticket 04 review).
+- `app/decks/[id]/page.tsx`: `DeckContent` loads the cards once and passes them to `CardList` (one query instead of two); "Study this deck" only when there is at least one card (also hidden if loading cards failed, where the page already shows "Couldn't load cards").
+- Checks: `tsc` ✅, lint ✅, `npm test` 24/24 ✅ (no test changed), `npm run build` ✅, `.next/static` has no Supabase code/keys ✅.
+- Smoke test (my dev server on :3000, read-only): two empty decks → no "Study this deck", "No cards yet", and `/study` shows "This deck has no cards yet" ✅ (AC17); deck with a card → button shown, session starts ✅.
+
+**Code review** (`/mattpocock-skills:code-review`, Standards + Spec in parallel)
+- Standards: no hard violations. Smells: the button class string now appears 3 times (normal for Tailwind); the null / empty / list check on cards appears in both pages; `right`/`missed` names unclear and `setRight(right + 1)` uses the closed-over value (safe because buttons are disabled while saving, but not the robust idiom).
+- Spec: every code checkbox met; both ticket-04 notes fixed; end text matches exactly (em dash); reload → `connection()` → fresh `getCards` + `orderForStudy`, so "Study again" uses the updated boxes. Still to do by hand: AC27 (end screen + Study again) and AC30 (live run).
+- **Fixed after review:** renamed to `rightCount` / `missedCount` and switched to `setRightCount((n) => n + 1)`.
+- Left as is: the repeated class string and the null/empty checks (each page shows different text; readable as is).
+
+**Manual check to do (me):** new deck → no "Study this deck"; open `/decks/<id>/study` directly → "This deck has no cards yet" + link (AC17). Add 3 cards → study: 2 × "Got it", 1 × "Missed it" → "Session complete — 2 right, 1 missed" (AC27) → "Study again" → the missed card (box 1) comes first. Then on the live URL: create deck → add cards → complete a session (AC30).
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
