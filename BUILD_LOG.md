@@ -323,6 +323,8 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/03-add-and-lis
 
 **Commit:** ✅ `00a7378 feat: add and list cards on the deck page` → fast-forward merged into `main`, pushed (`main` and `ticket-3`).
 
+**Live check (me):** Vercel auto-redeployed `65fd800` without any clicks ✅; on https://studysprint-henna-eta.vercel.app/ adding a card works ✅ (AC30, cards part). Ticket 03 checkboxes ticked.
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
