@@ -29,7 +29,7 @@ Reusable as a playbook for future projects.
 - [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
 - [x] 4. Tickets folder in repo (.scratch/studysprint/issues/)
 - [x] 5. Screenshot: `npm test` passing (≥ 6 tests) — `screenshots/npm-test-passing.png` (24/24, after ticket 05)
-- [ ] 6. Screenshot: `git log --oneline` (≥ 6 commits)
+- [x] 6. Screenshot: `git log --oneline` (≥ 6 commits) — `screenshots/git-log-oneline.png` (22 commits up to `95c87fa`)
 - [ ] 7. Reflection (5 answers)
 
 ---
@@ -430,7 +430,14 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/06-polished-ui
 
 ### Stretch goal — GitHub Action runs `npm test` on every push
 Branch `stretch-ci`. File `.github/workflows/test.yml`: on every push and pull request → Ubuntu, Node 22 (npm cache) → `npm ci` → `npm test`. No secrets needed (tests cover only pure functions). No new npm packages. Lockfile in sync (`npm ls` clean).
-Commit `ci: run npm test on every push` → merged into `main`, pushed. Check: GitHub repo → **Actions** tab → "Tests" run is green.
+Commit `ci: run npm test on every push` → merged into `main`, pushed. Check: GitHub repo → **Actions** tab → "Tests" run on `main` and `stretch-ci` → **completed, success** ✅ (checked via the public GitHub API).
+
+
+## Phase 8 — Submit and reflect
+- Deliverable 6: real `git log --oneline` output (22 commits) rendered to `screenshots/git-log-oneline.png`, the same way as the npm test screenshot.
+- Reflection answers drafted from this log (below) — reword in my own words before submitting.
+- Final check: `git status` → "nothing to commit, working tree clean" + "up to date with 'origin/main'".
+- Note: commit `4164bb4 BUILD_LOD.md updated` doesn't follow the `type: message` style (and has a typo); left as is because rewriting pushed history isn't worth the risk.
 
 ---
 
