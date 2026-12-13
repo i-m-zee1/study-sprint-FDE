@@ -10,6 +10,7 @@ StudySprint is a small flashcard app. You create a deck, add cards (a question o
 
 - **Decks:** create a deck and see all decks, newest first.
 - **Cards:** add cards to a deck and see each card with its box, oldest first. Front and back are required, trimmed, and at most 200 characters (checked on the server).
+- **Box counts:** the deck page shows how many cards are in each box, e.g. "Box 1 · 3".
 - **Study:** one pass through the deck. Tap the card to see the answer, then press "Got it" or "Missed it". The session ends with "Session complete — X right, Y missed" and a "Study again" button.
 - Works on a phone; no login, no paid services.
 
@@ -21,7 +22,7 @@ Every card is in a box from 1 to 5. New cards start in box 1.
 - **Missed it:** back to box 1, from any box.
 - **Study order:** lowest box first; cards in the same box come in random order.
 
-The rules are pure functions in `lib/leitner.ts` (`nextBox`, `orderForStudy`, `shuffle`).
+The rules are pure functions in `lib/leitner.ts` (`nextBox`, `orderForStudy`, `shuffle`, and `countByBox` for the per-box counts).
 
 ## Stack
 
@@ -49,7 +50,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase Postgres, Vitest. Deplo
 
 ## Tests
 
-24 unit tests cover the two pure modules: Leitner rules (`lib/leitner.test.ts`) and input validation (`lib/validation.test.ts`). They were written test-first and run on every push through GitHub Actions. Pages and server actions are checked by hand locally and on the live URL.
+27 unit tests cover the two pure modules: Leitner rules (`lib/leitner.test.ts`, 12 tests) and input validation (`lib/validation.test.ts`, 15 tests). They were written test-first and run on every push through GitHub Actions. Pages and server actions are checked by hand locally and on the live URL.
 
 ## How it was built
 
