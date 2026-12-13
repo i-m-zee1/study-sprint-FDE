@@ -393,7 +393,7 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/05-session-end
 ✅ Deliverable 5: ran `npm test -- --reporter=verbose` (exit 0, 24/24 passed); the real terminal output was rendered to `screenshots/npm-test-passing.png` (PowerShell System.Drawing, Consolas on dark background). Retake after ticket 06 if the count changes.
 
 ### Ticket 06 — Polished, mobile-friendly UI (frontend-design)
-Branch `ticket-6` (from `main` at `4d53b85`). ⏳ In progress.
+Branch `ticket-6` (from `main` at `4d53b85`). ✅ Done.
 
 Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/06-polished-ui.md` + visual direction: calm study app, warm off-white background, one strong accent colour, a big readable card in the centre of study mode that flips, clear "Got it" / "Missed it", must work on a phone; plan first and list the components. (First pasted as text → Claude can't start that skill itself → I typed it as a command.) Claude loaded the `frontend-design` skill before planning.
 
@@ -425,12 +425,14 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/06-polished-ui
 
 **Commit:** ✅ `438f621 feat: polished, mobile-friendly UI` → fast-forward merged into `main`, pushed (`main` and `ticket-6`).
 
+**Live check (me):** Vercel auto-redeployed `b5dee14` ✅; on https://studysprint-henna-eta.vercel.app/ the new design shows and the full flow works ✅ (AC30). Ticket 06 checkboxes ticked.
+
 ---
 
 ## Reflection (Phase 8) — notes collected along the way
 
 1. Which /grill-me recommendation did I disagree with, and why? — Q3: it recommended showing same-box cards oldest first; I chose random order within a box, because a fixed order lets you memorise the sequence instead of the answers. Kept testable by injecting the shuffle.
 2. What did I cut from scope, and why? — I first asked for full create/edit/delete for decks and cards, then cut it back to create + list only (delete deck = stretch), because it would have doubled the server actions and tests inside a 35-minute build budget. Also out: login, images/import, stats, dates/scheduling.
-3. One bug/mistake a test or `git diff` caught — _TBD_
-4. CLAUDE.md rules vs a skill like tdd — _TBD_
-5. Why .env.local is never committed; where keys live in production — _TBD_
+3. One bug/mistake a test or `git diff` caught — In ticket 04 the first version of `orderForStudy` used `cards.sort(...)`, which quietly re-ordered the caller's array; the "does not change the array it is given" test went red and caught it, so it now shuffles a copy and then sorts. Reviewing the diff before the ticket 01 commit also showed `tsconfig.tsbuildinfo` (a build artifact) about to be committed, so it went into `.gitignore`.
+4. CLAUDE.md rules vs a skill like tdd — CLAUDE.md is this project's always-on rulebook, loaded into every session: what the stack is and what must never happen (secrets only from process.env, server-side validation, ask before new packages). A skill like tdd is a reusable, portable recipe for *how* to do one kind of job (red → green → refactor, one test at a time), loaded only when the task fits and usable in any project.
+5. Why .env.local is never committed; where keys live in production — It holds `SUPABASE_SECRET_KEY`, which bypasses Row Level Security, so anyone who saw it on GitHub could read, change or delete the whole database (and the repo is public). `.gitignore` (`.env*`) keeps it out of git; in production the keys live only in Vercel → Project → Settings → Environment Variables, read on the server through `process.env`.
