@@ -3,17 +3,23 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { CreateDeckForm } from "./create-deck-form";
+import { errorText, page, quietText } from "./ui";
 
 type Deck = { id: string; name: string };
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-10">
-      <h1 className="text-3xl font-semibold">StudySprint</h1>
+    <main className={page}>
+      <header className="flex flex-col gap-2">
+        <h1 className="text-4xl font-bold tracking-tight">StudySprint</h1>
+        <p className={quietText}>
+          Flashcards that bring the ones you miss back first.
+        </p>
+      </header>
       <CreateDeckForm />
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Your decks</h2>
-        <Suspense fallback={<p className="text-zinc-500">Loading decks…</p>}>
+        <h2 className="text-xl font-bold">Your decks</h2>
+        <Suspense fallback={<p className={quietText}>Loading decks…</p>}>
           <DeckList />
         </Suspense>
       </section>
@@ -31,23 +37,26 @@ async function DeckList() {
 
   if (error) {
     console.error("Loading decks failed:", error.message);
-    return <p className="text-red-600">Couldn&apos;t load decks — try again.</p>;
+    return <p className={errorText}>Couldn&apos;t load decks — try again.</p>;
   }
 
   const decks: Deck[] = data ?? [];
   if (decks.length === 0) {
     return (
-      <p className="text-zinc-500">
+      <p className={quietText}>
         No decks yet — create your first one above to get started.
       </p>
     );
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="divide-y divide-rule border-y border-rule">
       {decks.map((deck) => (
         <li key={deck.id}>
-          <Link href={`/decks/${deck.id}`} className="underline">
+          <Link
+            href={`/decks/${deck.id}`}
+            className="flex min-h-14 items-center py-3 text-lg font-bold hover:text-accent"
+          >
             {deck.name}
           </Link>
         </li>

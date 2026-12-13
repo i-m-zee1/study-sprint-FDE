@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { addCard, type AddCardState } from "@/app/actions";
+import { buttonPrimary, errorText, input, label } from "@/app/ui";
 
 const initialState: AddCardState = { error: null, front: "", back: "" };
 
@@ -12,9 +13,9 @@ export function AddCardForm({ deckId }: { deckId: string }) {
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-2">
-      <h2 className="text-xl font-semibold">Add a card</h2>
-      <label htmlFor="card-front" className="text-sm font-medium">
+    <form action={formAction} className="flex flex-col gap-2 pt-2">
+      <h2 className="mb-2 text-xl font-bold">Add a card</h2>
+      <label htmlFor="card-front" className={label}>
         Front
       </label>
       <input
@@ -25,9 +26,9 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         placeholder="e.g. to eat"
         aria-invalid={state.error?.startsWith("Front") ? true : undefined}
         aria-describedby={state.error ? "card-error" : undefined}
-        className="rounded border border-zinc-300 px-3 py-2"
+        className={input}
       />
-      <label htmlFor="card-back" className="text-sm font-medium">
+      <label htmlFor="card-back" className={`${label} mt-2`}>
         Back
       </label>
       <input
@@ -38,18 +39,19 @@ export function AddCardForm({ deckId }: { deckId: string }) {
         placeholder="e.g. comer"
         aria-invalid={state.error?.startsWith("Back") ? true : undefined}
         aria-describedby={state.error ? "card-error" : undefined}
-        className="rounded border border-zinc-300 px-3 py-2"
+        className={input}
       />
+      {/* The error sits right under the fields it is about. */}
+      <p id="card-error" aria-live="polite" className={errorText}>
+        {state.error}
+      </p>
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
+        className={`${buttonPrimary} w-full sm:w-auto sm:self-start`}
       >
         {pending ? "Adding…" : "Add card"}
       </button>
-      <p id="card-error" aria-live="polite" className="text-sm text-red-600">
-        {state.error}
-      </p>
     </form>
   );
 }

@@ -1,13 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { recordAnswer } from "@/app/actions";
+import {
+  buttonPrimary,
+  buttonPrimaryLarge,
+  buttonSecondary,
+  buttonSecondaryLarge,
+  errorText,
+} from "@/app/ui";
+import { FlashCard } from "./flash-card";
 
 type StudyCard = { id: string; front: string; back: string };
 
 // One pass through the cards, already in study order from the server.
 // Session state lives only in this component's memory.
-export function StudySession({ cards }: { cards: StudyCard[] }) {
+export function StudySession({
+  deckId,
+  cards,
+}: {
+  deckId: string;
+  cards: StudyCard[];
+}) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -17,18 +32,23 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
 
   if (index >= cards.length) {
     return (
-      <section className="flex flex-col gap-4">
-        <p className="text-xl font-semibold">
+      <section className="index-card flex flex-col items-center gap-8 px-6 pt-20 pb-8 text-center sm:px-10">
+        <p className="text-3xl leading-tight font-bold sm:text-4xl">
           Session complete — {rightCount} right, {missedCount} missed
         </p>
-        {/* A full reload makes the server re-order the cards by their new boxes. */}
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="self-start rounded bg-zinc-900 px-4 py-2 text-white"
-        >
-          Study again
-        </button>
+        <div className="grid w-full grid-cols-1 gap-3 sm:w-auto sm:grid-cols-2">
+          {/* A full reload makes the server re-order the cards by their new boxes. */}
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className={buttonPrimary}
+          >
+            Study again
+          </button>
+          <Link href={`/decks/${deckId}`} className={buttonSecondary}>
+            Back to deck
+          </Link>
+        </div>
       </section>
     );
   }
@@ -55,45 +75,57 @@ export function StudySession({ cards }: { cards: StudyCard[] }) {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="text-sm text-zinc-500">
-        {index + 1} / {cards.length}
-      </p>
-      <div className="flex flex-col gap-3 rounded border border-zinc-200 p-6">
-        <p className="text-xl font-medium">{card.front}</p>
-        {flipped && <p className="text-xl text-zinc-600">{card.back}</p>}
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <p className="self-end text-sm font-bold text-muted">
+          {index + 1} / {cards.length}
+        </p>
+        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-rule">
+          <div
+            className="h-full rounded-full bg-accent"
+            style={{ width: `${(index / cards.length) * 100}%` }}
+          />
+        </div>
       </div>
+      {/* key: each new card mounts face up, so it never animates back. */}
+      <FlashCard
+        key={card.id}
+        front={card.front}
+        back={card.back}
+        flipped={flipped}
+        onFlip={() => setFlipped(true)}
+      />
+      <p aria-live="polite" className={`${errorText} text-center`}>
+        {error}
+      </p>
       {flipped ? (
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => answer(true)}
-            disabled={saving}
-            className="rounded bg-green-700 px-4 py-2 text-white disabled:opacity-50"
-          >
-            Got it
-          </button>
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => answer(false)}
             disabled={saving}
-            className="rounded bg-red-700 px-4 py-2 text-white disabled:opacity-50"
+            className={buttonSecondaryLarge}
           >
             Missed it
+          </button>
+          <button
+            type="button"
+            onClick={() => answer(true)}
+            disabled={saving}
+            className={buttonPrimaryLarge}
+          >
+            Got it
           </button>
         </div>
       ) : (
         <button
           type="button"
           onClick={() => setFlipped(true)}
-          className="self-start rounded bg-zinc-900 px-4 py-2 text-white"
+          className={buttonPrimaryLarge}
         >
           Show answer
         </button>
       )}
-      <p aria-live="polite" className="text-sm text-red-600">
-        {error}
-      </p>
     </section>
   );
 }

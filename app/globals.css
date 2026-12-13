@@ -1,26 +1,80 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* StudySprint palette: paper, card stock, fountain-pen ink, one ink-blue accent. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: #f7f5ef;
+  --color-card: #fffefa;
+  --color-ink: #1f2633;
+  --color-muted: #6a6f7a;
+  --color-rule: #dce3f1;
+  --color-edge: #8e97a8;
+  --color-accent: #2b44b8;
+  --color-accent-dark: #22379a;
+  --color-error: #b3261e;
+  --font-sans: var(--font-atkinson);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  /* Long words (a 200-character card) wrap instead of scrolling sideways. */
+  overflow-wrap: anywhere;
+}
+
+/* One clear keyboard focus ring everywhere. */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* The study card: a ruled index card with an ink-blue header line. */
+.index-card {
+  background-color: var(--color-card);
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 3.5rem,
+      var(--color-accent) 3.5rem,
+      var(--color-accent) calc(3.5rem + 2px),
+      transparent calc(3.5rem + 2px)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(2rem - 1px),
+      var(--color-rule) calc(2rem - 1px),
+      var(--color-rule) 2rem
+    );
+  border: 1px solid var(--color-rule);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 1px 0 rgb(31 38 51 / 0.04),
+    0 18px 40px -18px rgb(31 38 51 / 0.35);
+}
+
+/* Card flip: both faces share one grid cell, so the card is as tall as the
+   taller face; the back starts turned away. */
+.flip-scene {
+  perspective: 1400px;
+}
+.flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.flip-inner > * {
+  grid-area: 1 / 1;
+  -webkit-backface-visibility: hidden; /* iOS Safari */
+  backface-visibility: hidden;
+}
+.flip-back,
+.is-flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner {
+    transition: none;
+  }
 }

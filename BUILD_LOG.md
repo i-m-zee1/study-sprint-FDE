@@ -393,7 +393,35 @@ Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/05-session-end
 ✅ Deliverable 5: ran `npm test -- --reporter=verbose` (exit 0, 24/24 passed); the real terminal output was rendered to `screenshots/npm-test-passing.png` (PowerShell System.Drawing, Consolas on dark background). Retake after ticket 06 if the count changes.
 
 ### Ticket 06 — Polished, mobile-friendly UI (frontend-design)
-⏳ Next.
+Branch `ticket-6` (from `main` at `4d53b85`). ⏳ In progress.
+
+Prompt: `/mattpocock-skills:implement .scratch/studysprint/issues/06-polished-ui.md` + visual direction: calm study app, warm off-white background, one strong accent colour, a big readable card in the centre of study mode that flips, clear "Got it" / "Missed it", must work on a phone; plan first and list the components. (First pasted as text → Claude can't start that skill itself → I typed it as a command.) Claude loaded the `frontend-design` skill before planning.
+
+**Design plan (approved by me):**
+- Idea: the **ruled index card** — the real object behind the Leitner method. The page stays quiet like paper on a desk; the study card is the one bold element and turns over when tapped.
+- Colours: paper `#F7F5EF`, card stock `#FFFEFA`, ink `#1F2633`, muted `#6A6F7A`, rule `#DCE3F1`, **accent ink blue `#2B44B8`** (all main actions, "Got it", focus ring, progress), error `#B3261E` (errors only).
+- Type: one family, **Atkinson Hyperlegible Next** (Braille Institute; letters can't be confused) via built-in `next/font` — no npm package.
+- Checked against generic "AI" looks: kept the brief's warm off-white, but avoided cream + serif + terracotta (ink blue + legibility font instead); no shadowed card for every item, no all-caps labels, no → on buttons.
+- Decisions: **dark mode removed** (a dark-mode phone would show a black page); shared class strings in `app/ui.ts`.
+
+**Components**
+- New: `app/ui.ts` (page, button, input, label, error, back-link classes; size variants instead of overriding classes), `app/decks/[id]/study/flash-card.tsx` (the whole card is a `<button>`; front and back faces; one-way flip; `aria-hidden` on the hidden face).
+- Restyled: `globals.css` (tokens, `:focus-visible` ring, `.index-card` ruled background, 3D flip, `prefers-reduced-motion` → no transition, `overflow-wrap: anywhere` for 200-char words), `layout.tsx` (font), home `page.tsx` + `create-deck-form.tsx`, deck `page.tsx` + `add-card-form.tsx` (error under the fields, "Box N" tag), study `page.tsx` + `study-session.tsx` (progress label + bar, card, "Show answer" → "Missed it" (outlined) / "Got it" (solid), error between card and buttons, end screen with "Study again" + "Back to deck").
+- Study logic unchanged (same state, `answer()`, counts, reload); `key={card.id}` so the next card appears face up instead of animating back.
+
+**What happened**
+- Bug I caught myself: appending `min-h-14 text-lg` to a button class that already had `min-h-12 text-base` (and a second `max-w`) — in Tailwind the winner depends on stylesheet order, not `className` order → added explicit large/small variants in `ui.ts` and a rule comment there.
+- Build warning "Failed to find font override values for Atkinson Hyperlegible Next" → `adjustFontFallback: false` (no size-matched fallback exists; build now clean).
+- **Screenshots (Claude in Chrome, my dev server on :3000, no data changed):** all four pages in 375 px frames: `scrollWidth == clientWidth` (no sideways scrolling) ✅. Fixed after looking: the "Tap the card…" hint sat on a ruled line and looked crossed out → knocked out with the card colour; a double line between the card list and the add-card form → removed. Flipped card checked: question small in the header band, answer large in ink blue, focus ring visible, "Missed it" / "Got it" clearly different ✅. Desktop width ✅.
+- Checks: `tsc` ✅, lint ✅, `npm test` 24/24 unchanged ✅, `npm run build` ✅ (no warnings), `.next/static` no Supabase code/keys ✅, `lib/` untouched.
+
+**Code review** (`/mattpocock-skills:code-review`, Standards + Spec in parallel)
+- Standards: no hard violations (files < 200 lines, no package, no secrets, no class-override conflicts). Raised for my call: hand-written CSS in `globals.css` vs "Tailwind only" (flip/ruled card need plain CSS; I read "Tailwind only" as no other CSS framework/package); approved extras (Back to deck, progress bar, swapped button order). Smells: repeated list/heading class strings, `page`/`input`/`label` names read like elements.
+- Spec: study logic identical line by line (handlers swapped with the buttons correctly); all AC strings unchanged; every checkbox met in code except the live check. Notes: flipped card still a focusable no-op button; hint said only "Tap"; iOS Safari needs `-webkit-backface-visibility`; keyboard focus drops when buttons swap (was the same before).
+- **Fixed after review:** flipped card leaves the Tab order (`tabIndex -1`, `aria-disabled`); hint → "Tap or click the card to see the answer"; `-webkit-backface-visibility` added; shared face classes in `flash-card.tsx`; `<form>` line tidied. Re-checked: tsc, lint, 24/24, build ✅.
+- Left as is: repeated list/heading classes, `ui.ts` names, keyboard focus after answering (not a regression).
+
+**Manual check to do (me):** phone (or browser 375 px): all three pages, no sideways scrolling; study: tap card → flips (smooth; instant with reduced motion on), "Missed it"/"Got it" → next card, progress moves; end screen "Session complete — X right, Y missed" + "Study again" + "Back to deck"; invalid card → error under the fields; Tab through a page → focus ring visible.
 
 ---
 

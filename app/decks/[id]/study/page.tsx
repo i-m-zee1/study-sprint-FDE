@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCards, getDeckOrNotFound } from "@/lib/decks";
 import { orderForStudy, shuffle } from "@/lib/leitner";
+import { backLink, errorText, quietText, studyPage } from "@/app/ui";
 import { StudySession } from "./study-session";
 
 export default function StudyPage({
@@ -11,9 +12,9 @@ export default function StudyPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 py-10">
+    <main className={studyPage}>
       {/* params are runtime data, so everything that reads them streams in. */}
-      <Suspense fallback={<p className="text-zinc-500">Loading session…</p>}>
+      <Suspense fallback={<p className={quietText}>Loading session…</p>}>
         {params.then(({ id }) => (
           <StudyContent id={id} />
         ))}
@@ -30,22 +31,30 @@ async function StudyContent({ id }: { id: string }) {
 
   return (
     <>
-      <Link href={`/decks/${deck.id}`} className="text-sm underline">
-        ← Back to deck
-      </Link>
-      <h1 className="text-3xl font-semibold">Studying: {deck.name}</h1>
+      <div className="flex flex-col gap-1">
+        <Link href={`/decks/${deck.id}`} className={backLink}>
+          ← Back to deck
+        </Link>
+        <h1 className="text-xl font-bold">Studying {deck.name}</h1>
+      </div>
       {cards === null ? (
-        <p className="text-red-600">Couldn&apos;t load cards — try again.</p>
+        <p className={errorText}>Couldn&apos;t load cards — try again.</p>
       ) : cards.length === 0 ? (
-        <p className="text-zinc-500">
+        <p className={quietText}>
           This deck has no cards yet.{" "}
-          <Link href={`/decks/${deck.id}`} className="underline">
+          <Link
+            href={`/decks/${deck.id}`}
+            className="font-bold text-accent underline underline-offset-4"
+          >
             Add some on the deck page
           </Link>
           .
         </p>
       ) : (
-        <StudySession cards={orderForStudy(cards, shuffle)} />
+        <StudySession
+          deckId={deck.id}
+          cards={orderForStudy(cards, shuffle)}
+        />
       )}
     </>
   );
