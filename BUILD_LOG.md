@@ -28,7 +28,7 @@ Reusable as a playbook for future projects.
 - [x] 2. Live Vercel URL (create deck, add cards, study) — https://studysprint-henna-eta.vercel.app/ (full flow checked live after tickets 05 and 06)
 - [x] 3. PRD file in repo (.scratch/studysprint/spec.md)
 - [x] 4. Tickets folder in repo (.scratch/studysprint/issues/)
-- [x] 5. Screenshot: `npm test` passing (≥ 6 tests) — `screenshots/npm-test-passing.png` (24/24, after ticket 05)
+- [x] 5. Screenshot: `npm test` passing (≥ 6 tests) — `screenshots/npm-test-passing.png` (retaken at 27/27 after the stretch goals)
 - [x] 6. Screenshot: `git log --oneline` (≥ 6 commits) — `screenshots/git-log-oneline.png` (22 commits up to `95c87fa`)
 - [x] 7. Reflection (5 answers) — drafted at the end of this log; reword before submitting
 
@@ -467,6 +467,10 @@ Prompt: "Delete a deck (with an 'Are you sure?' step)" → Claude showed a plan 
 - Commit `feat: delete a deck with an "Are you sure?" step` → merged into `main`, pushed.
 
 ---
+
+### Screenshot retaken (npm test 27/27)
+- Prompt: "update the screenshot of npm test passing"
+- Ran `npm test -- --reporter=verbose` (exit 0, **27/27 passed**, 2 test files, incl. the 3 countByBox tests); the real terminal output was rendered again to `screenshots/npm-test-passing.png` (same method: PowerShell System.Drawing, Consolas on dark background). Replaces the old 24/24 image.
 
 ## Reflection (Phase 8) — notes collected along the way
 
